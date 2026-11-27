@@ -1,6 +1,7 @@
 ---
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import ErrorState from '../../components/ui/ErrorState';
+import CsvDownload from '../../components/ui/CsvDownload.astro';
 import StatsCard from '../../components/admin/StatsCard.astro';
 import StatsBars from '../../components/admin/StatsBars.astro';
 import TalkAttendance from '../../components/admin/TalkAttendance.astro';
@@ -71,36 +72,49 @@ const statusItems =
           <StatsCard
             label="Tasa de asistencia"
             value={`${stats.attendance.rate}%`}
-            hint={`${stats.attended} de ${stats.registered} inscritos`}
+            hint={`${stats.attendance.attended} de ${stats.attendance.registered} inscritos`}
             accent={stats.attendance.rate >= 60 ? 'green' : 'red'}
           />
         </div>
 
         <div class="grid gap-6 lg:grid-cols-3">
-          <StatsBars title="Usuarios por rol" items={roleItems} />
+          <StatsBars
+            title="Usuarios por rol"
+            items={roleItems}
+            exportHref="/api/stats/export?dataset=users&sort=role"
+          />
           <StatsBars
             title="Usuarios por entidad"
             items={entityItems}
             empty="Nadie ha registrado su entidad."
+            exportHref="/api/stats/export?dataset=users&sort=entity"
           />
           <StatsBars
             title="Usuarios por nivel educativo"
             items={educationItems}
             empty="Nadie ha registrado su nivel educativo."
+            exportHref="/api/stats/export?dataset=users&sort=educationLevel"
           />
         </div>
 
         <div class="grid gap-6 lg:grid-cols-3">
-          <StatsBars title="Ponencias por estado" items={statusItems} />
+          <StatsBars
+            title="Ponencias por estado"
+            items={statusItems}
+            exportHref="/api/stats/export?dataset=talks"
+          />
           <div class="lg:col-span-2">
-            <div class="mb-3 flex items-baseline justify-between gap-3">
+            <div class="mb-3 flex flex-wrap items-baseline justify-between gap-3">
               <h3 class="text-sm font-semibold text-slate-900">
                 Asistencia por ponencia
               </h3>
-              <span class="text-xs text-slate-400">
-                <span class="text-blue-500">■</span> inscritos ·
-                <span class="text-emerald-600">■</span> asistieron
-              </span>
+              <div class="flex items-center gap-3">
+                <span class="text-xs text-slate-400">
+                  <span class="text-blue-500">■</span> inscritos ·
+                  <span class="text-emerald-600">■</span> asistieron
+                </span>
+                <CsvDownload href="/api/stats/export?dataset=registrations" />
+              </div>
             </div>
             {stats.perTalk.length === 0 ? (
               <div class="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-500">

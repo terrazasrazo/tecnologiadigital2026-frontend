@@ -1,4 +1,6 @@
 ---
+import CsvDownload from '../ui/CsvDownload.astro';
+
 interface Item {
   label: string;
   count: number;
@@ -9,9 +11,11 @@ interface Props {
   items: Item[];
   /** Texto cuando no hay datos. */
   empty?: string;
+  /** Ruta del CSV con el detalle de registros detrás del gráfico. */
+  exportHref?: string;
 }
 
-const { title, items, empty = 'Sin datos todavía.' } = Astro.props;
+const { title, items, empty = 'Sin datos todavía.', exportHref } = Astro.props;
 const max = Math.max(...items.map((i) => i.count), 1);
 const total = items.reduce((sum, i) => sum + i.count, 0);
 ---
@@ -19,7 +23,10 @@ const total = items.reduce((sum, i) => sum + i.count, 0);
 <section class="rounded-xl border border-slate-200 bg-white p-5">
   <div class="mb-4 flex items-baseline justify-between gap-3">
     <h3 class="text-sm font-semibold text-slate-900">{title}</h3>
-    <span class="text-xs text-slate-400">{total} en total</span>
+    <div class="flex items-center gap-2">
+      <span class="text-xs text-slate-400">{total} en total</span>
+      {exportHref ? <CsvDownload href={exportHref} /> : null}
+    </div>
   </div>
   {
     items.length === 0 ? (
